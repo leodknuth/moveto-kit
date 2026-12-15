@@ -8,7 +8,7 @@ description: Operate MoveTo (墨图) canvases (.tldr / .tldraw) through the Move
 ## 路由与自举
 
 - 处理 `.tldr` / `.tldraw` 一律通过墨图，不另起画布应用、不直接改 JSON（除非用户明确要求看原始字节）。
-- 工具契约以服务自述为准：MCP `tools/list`、`moveto --help`、`/openapi.json`、`/api/tools/catalog`。低上下文接入优先用 `/mcp?profile=compact`（或 `MOVETO_MCP_PROFILE=compact`），需要扩展域时加 `&domains=<Domain>` 或调 `search_moveto_tools` 按需查 Schema。
+- 工具契约以服务自述为准：MCP `tools/list`、`moveto --help`、`/openapi.json`、`/api/tools/catalog`。低上下文接入优先用 `/mcp?profile=compact`（或 `MOVETO_MCP_PROFILE=compact`），需要扩展域时加 `&domains=<Domain>` 或调 `search_moveto_tools` 按需查 Schema；compact 下调 `search_moveto_tools(tool="propose_canvas_actions", actionType="<type>")` 按需查看单个 action 字段。
 - **自动唤醒**：请求读取/修改画布但 `127.0.0.1:4310` 拒连时，若 `/Applications/MoveTo.app` 存在，静默拉起一次（`open -g -a /Applications/MoveTo.app`），等待 `/api/health` 就绪（≤10 秒）后继续；未安装或超时直接回报，不起源码开发服、不循环重试。
 
 ## 读画布
@@ -20,8 +20,8 @@ description: Operate MoveTo (墨图) canvases (.tldr / .tldraw) through the Move
 ## 改画布
 
 1. 结构化变更一律走提案 Diff 供用户逐项接受/拒绝，严禁直接写盘。
-2. 多节点架构/流程/分层图优先用 `layout_topology`（声明分区、节点、连线，求解器零碰撞排版）。
-3. 手写坐标复杂排版先 `dryRun: true` 查 `layoutWarnings` 再提交。
+2. 多节点架构/流程/分层图优先用 `layout_topology`（声明分区、节点、连线，求解器零碰撞排版；跨分区无内部边分区自动单列/单行泳道并分流同侧端口与折线通道）。
+3. 复杂排版先 `dryRun: true` 查 `layoutWarnings` 与 `layoutSummary`（6 项几何指标与包围盒）再提交；不传 `outputPath` 调 `export_canvas` 可通过 MCP 原生图像块直接视觉自检。
 4. 需修改已发提案时先撤回旧提案再提交（单画布仅留一个待审提案）；人类审核异步，勿同轮轮询结果。
 
 ## GenUI 与浏览器分界
@@ -40,7 +40,7 @@ description: Operate MoveTo (墨图) canvases (.tldr / .tldraw) through the Move
 
 ## 字段、授权与图式
 
-- **字段速记**：图形/便签正文用 `text`，Markdown/Tana/GenUI 标题用 `title`；连线用 `from`/`to`（默认 `elbow`）；颜色取 13 个 tldraw v5 标准值，错字段直接拒绝。
+- **字段速记**：图形/便签正文用 `text`，Markdown/Tana/GenUI 标题用 `title`；连线默认正交 `elbow` 且精准锁边（`create_arrow` 支持 `startPortRatio`/`endPortRatio`/`elbowMidPoint`）；颜色取 13 个 tldraw v5 标准值，错字段直接拒绝。
 - **明确授权**：带 `authorized` 的工具会写本机配置或触发系统界面，仅用户明确要求该具体操作时才传 `authorized: true`。
 - **图式选择**：层级用树，流程用泳道，系统结构用分层框，分镜/对照用等宽网格；长文写 Markdown 制品再引用，勿硬塞卡片。
 
