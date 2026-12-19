@@ -8,14 +8,14 @@ description: Operate MoveTo (墨图) canvases (.tldr / .tldraw) through the Move
 ## 路由与自举
 
 - 处理 `.tldr` / `.tldraw` 一律通过墨图，不另起画布应用、不直接改 JSON（除非用户明确要求看原始字节）。
-- 工具契约以服务自述为准：MCP `tools/list`、`moveto --help`、`/openapi.json`、`/api/tools/catalog`。低上下文接入优先用 `/mcp?profile=compact`（或 `MOVETO_MCP_PROFILE=compact`），需要扩展域时加 `&domains=<Domain>` 或调 `search_moveto_tools` 按需查 Schema；compact 下调 `search_moveto_tools(tool="propose_canvas_actions", actionType="<type>")` 按需查看单个 action 字段。
+- 工具契约以服务自述为准：MCP `tools/list`、`moveto --help`、`/openapi.json`、`/api/tools/catalog`。低上下文接入优先用 `/mcp?profile=compact`（或 `MOVETO_MCP_PROFILE=compact`），调 `search_moveto_tools` 按需查 Schema，传 `tool` + `callArgs` 可直接调用任意非驻留工具（或加 `&domains=<Domain>`）；compact 下调 `search_moveto_tools(tool="propose_canvas_actions", actionType="<type>")` 按需查看单个 action 字段。
 - **自动唤醒**：请求读取/修改画布但 `127.0.0.1:4310` 拒连时，若 `/Applications/MoveTo.app` 存在，静默拉起一次（`open -g -a /Applications/MoveTo.app`），等待 `/api/health` 就绪（≤10 秒）后继续；未安装或超时直接回报，不起源码开发服、不循环重试。
 
 ## 读画布
 
 1. 优先读 `<moveto_context>`（含页面、节点、选区、连线与批注）。
 2. 多窗口时先 `list_canvas_windows` 再传 `windowId`，避免误读活跃窗口。
-3. 节点全文按 `moveto://` URI 解析，制品全文按需读取，勿反复整页重取。
+3. 截断节点（带 `…` 或 `chars`）与历史提交（`commits > 0`）调 `get_canvas_brief(shapeIds/containerId/includeHistory)` 单跳批量拉取；GenUI 状态调 `resolve_canvas_uri`，制品全文按需读取，勿反复整页重取。
 
 ## 改画布
 

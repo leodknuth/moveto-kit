@@ -54,7 +54,7 @@ moveto app run <appId> <action> '{"key":"value"}'
 moveto docs
 ```
 
-The CLI discovers tools from the running server (`127` tools in MoveTo v0.5.0). `moveto call` accepts an inline JSON object, `-` for stdin, `@file.json`, or `--file PATH` for a local JSON file, sharing identical parameters and results with MCP.
+The CLI discovers tools from the running server (`127` tools in MoveTo v0.5.16). `moveto call` accepts an inline JSON object, `-` for stdin, `@file.json`, or `--file PATH` for a local JSON file, sharing identical parameters and results with MCP.
 
 ## Live API Docs (Single Source of Truth)
 
